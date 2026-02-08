@@ -1,0 +1,195 @@
+<div class="min-h-screen bg-slate-50 py-12 px-4 sm:px-6 lg:px-8 flex items-center justify-center">
+    <div class="max-w-2xl w-full">
+        <!-- Stepper Header -->
+        <div class="mb-12">
+            <div class="flex items-center justify-between relative">
+                <div class="absolute top-1/2 left-0 w-full h-0.5 bg-slate-200 -z-10 -translate-y-1/2"></div>
+                <div class="absolute top-1/2 left-0 h-0.5 bg-primary-600 transition-all duration-300 -z-10 -translate-y-1/2"
+                    [style.width.%]="(currentStep - 1) * 50"></div>
+
+                <div *ngFor="let step of [1, 2, 3]" class="flex flex-col items-center">
+                    <div class="w-10 h-10 rounded-full flex items-center justify-center font-bold transition-colors duration-300"
+                        [class.bg-primary-600]="currentStep >= step" [class.text-white]="currentStep >= step"
+                        [class.bg-white]="currentStep < step" [class.text-slate-400]="currentStep < step"
+                        [class.border-2]="currentStep < step" [class.border-slate-200]="currentStep < step">
+                        <span *ngIf="currentStep <= step">{{ step }}</span>
+                        <span *ngIf="currentStep > step">✓</span>
+                    </div>
+                    <span class="mt-2 text-xs font-medium text-slate-500">
+                        {{ step === 1 ? 'Compte' : step === 2 ? 'Expérience' : 'Résumé' }}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card -->
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-xl overflow-hidden">
+            <div class="p-8 sm:p-10">
+                <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+
+                    <!-- Step 1: Basic Info -->
+                    <div *ngIf="currentStep === 1"
+                        class="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                        <div>
+                            <h2 class="text-2xl font-display font-bold text-slate-900">Bienvenue !</h2>
+                            <p class="text-slate-500 mt-1">Commençons par vos informations de base.</p>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="space-y-1">
+                                <label class="text-sm font-medium text-slate-700">Prénom</label>
+                                <input formControlName="firstName" type="text"
+                                    class="w-full rounded-xl border border-slate-300 px-4 py-2.5 focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none">
+                            </div>
+                            <div class="space-y-1">
+                                <label class="text-sm font-medium text-slate-700">Nom</label>
+                                <input formControlName="lastName" type="text"
+                                    class="w-full rounded-xl border border-slate-300 px-4 py-2.5 focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none">
+                            </div>
+                        </div>
+
+                        <div class="space-y-1">
+                            <label class="text-sm font-medium text-slate-700">Email professionnel</label>
+                            <input formControlName="email" type="email"
+                                class="w-full rounded-xl border border-slate-300 px-4 py-2.5 focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none">
+                        </div>
+
+                        <div class="space-y-1">
+                            <label class="text-sm font-medium text-slate-700">Mot de passe</label>
+                            <input formControlName="password" type="password"
+                                class="w-full rounded-xl border border-slate-300 px-4 py-2.5 focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none">
+                        </div>
+
+                        <div class="space-y-1">
+                            <label class="text-sm font-medium text-slate-700">Photo de profil (optionnel)</label>
+                            <input type="file" accept="image/*" (change)="onAvatarSelected($event)"
+                                class="w-full text-sm text-slate-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-primary-50 file:text-primary-700 hover:file:bg-primary-100 transition-all border border-slate-300 rounded-xl">
+                        </div>
+
+                        <div class="space-y-3">
+                            <label class="text-sm font-medium text-slate-700 block">Votre profil</label>
+                            <div class="grid grid-cols-3 gap-3">
+                                <button type="button" *ngFor="let r of roles"
+                                    (click)="registerForm.patchValue({role: r.value})"
+                                    class="flex flex-col items-center p-3 rounded-2xl border-2 transition-all"
+                                    [class.border-primary-600]="registerForm.get('role')?.value === r.value"
+                                    [class.bg-primary-50]="registerForm.get('role')?.value === r.value"
+                                    [class.border-slate-100]="registerForm.get('role')?.value !== r.value">
+                                    <span class="text-2xl mb-1">{{ r.icon }}</span>
+                                    <span class="text-xs font-semibold">{{ r.label }}</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div *ngIf="error" class="bg-red-50 text-red-700 p-4 rounded-xl text-sm border border-red-100">
+                            {{ error }}
+                        </div>
+
+                        <button type="button" (click)="nextStep()"
+                            [disabled]="registerForm.get('firstName')?.invalid || registerForm.get('lastName')?.invalid || registerForm.get('email')?.invalid || registerForm.get('password')?.invalid || isSubmitting"
+                            class="w-full py-3.5 bg-primary-600 text-white rounded-2xl font-bold hover:bg-primary-700 transition-colors disabled:opacity-50 flex justify-center items-center gap-2">
+                            <span *ngIf="isSubmitting && currentStep === 1"
+                                class="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+                            <span>{{ isSubmitting && currentStep === 1 ? 'Vérification...' : 'Continuer' }}</span>
+                        </button>
+                    </div>
+
+                    <!-- Step 2: CV Parsing -->
+                    <div *ngIf="currentStep === 2"
+                        class="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                        <div class="text-center">
+                            <div
+                                class="w-20 h-20 bg-primary-100 text-primary-600 rounded-3xl flex items-center justify-center mx-auto mb-4">
+                                <span class="text-4xl">📄</span>
+                            </div>
+                            <h2 class="text-2xl font-display font-bold text-slate-900">Analyse de profil</h2>
+                            <p class="text-slate-500 mt-1">Téléchargez votre CV pour compléter automatiquement votre
+                                profil avec l'IA.</p>
+                        </div>
+
+                        <div class="border-4 border-dashed border-slate-100 rounded-3xl p-10 text-center hover:border-primary-200 transition-colors cursor-pointer relative"
+                            [class.bg-slate-50]="isExtracting">
+                            <input type="file" accept="application/pdf" (change)="onFileSelected($event)"
+                                class="absolute inset-0 opacity-0 cursor-pointer" [disabled]="isExtracting">
+
+                            <div *ngIf="!isExtracting">
+                                <p class="text-slate-600 font-medium">Glissez votre CV ici ou cliquez pour parcourir</p>
+                                <p class="text-slate-400 text-sm mt-1">PDF uniquement, max 5MB</p>
+                            </div>
+
+                            <div *ngIf="isExtracting" class="space-y-4">
+                                <div class="flex justify-center">
+                                    <div
+                                        class="w-8 h-8 border-4 border-primary-600 border-t-transparent rounded-full animate-spin">
+                                    </div>
+                                </div>
+                                <p class="text-primary-600 font-bold animate-pulse">L'IA de Workify analyse votre CV...
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-4">
+                            <button type="button" (click)="prevStep()"
+                                class="flex-1 py-3.5 border border-slate-300 text-slate-700 rounded-2xl font-bold hover:bg-slate-50 transition-colors">
+                                Retour
+                            </button>
+                            <button type="button" (click)="nextStep()"
+                                class="flex-1 py-3.5 bg-white text-slate-400 border border-slate-200 rounded-2xl font-bold hover:bg-slate-50">
+                                Passer cette étape
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Review -->
+                    <div *ngIf="currentStep === 3"
+                        class="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                        <div>
+                            <h2 class="text-2xl font-display font-bold text-slate-900">Vérification finale</h2>
+                            <p class="text-slate-500 mt-1">Voici ce que nous avons extrait de votre CV.</p>
+                        </div>
+
+                        <div class="bg-slate-50 rounded-2xl p-6 space-y-4">
+                            <div class="flex justify-between items-center pb-4 border-b border-slate-200">
+                                <span class="text-slate-500">Nom complet</span>
+                                <span class="font-bold text-slate-900">{{ registerForm.get('firstName')?.value }} {{
+                                    registerForm.get('lastName')?.value }}</span>
+                            </div>
+
+                            <div class="space-y-2">
+                                <label class="text-sm font-medium text-slate-500 block">Compétences identifiées</label>
+                                <div class="flex flex-wrap gap-2">
+                                    <div *ngFor="let c of extractedCompetences; let i = index"
+                                        class="bg-white border border-slate-200 px-3 py-1.5 rounded-xl text-sm font-medium flex items-center gap-2">
+                                        {{ c }}
+                                        <button type="button" (click)="removeCompetence(i)"
+                                            class="text-slate-400 hover:text-red-500">×</button>
+                                    </div>
+                                    <div *ngIf="extractedCompetences.length === 0"
+                                        class="text-slate-400 italic text-sm">
+                                        Aucune compétence extraite. Vous pourrez les ajouter plus tard.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div *ngIf="error" class="bg-red-50 text-red-700 p-4 rounded-xl text-sm border border-red-100">
+                            {{ error }}
+                        </div>
+
+                        <div class="flex gap-4">
+                            <button type="button" (click)="prevStep()"
+                                class="flex-1 py-3.5 border border-slate-300 text-slate-700 rounded-2xl font-bold hover:bg-slate-50 transition-colors">
+                                Retour
+                            </button>
+                            <button type="submit" [disabled]="isSubmitting"
+                                class="flex-1 py-3.5 bg-primary-600 text-white rounded-2xl font-bold hover:bg-primary-700 transition-colors shadow-lg shadow-primary-200">
+                                {{ isSubmitting ? 'Création...' : 'Terminer' }}
+                            </button>
+                        </div>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
