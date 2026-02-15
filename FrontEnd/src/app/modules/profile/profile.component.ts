@@ -54,7 +54,7 @@ export class ProfileComponent implements OnInit {
         this.loading = false;
       },
       error: (err) => {
-        this.error = err?.error?.message || 'Impossible de charger le profil';
+        this.error = err?.error?.message || 'Unable to load profile';
         this.loading = false;
       },
     });

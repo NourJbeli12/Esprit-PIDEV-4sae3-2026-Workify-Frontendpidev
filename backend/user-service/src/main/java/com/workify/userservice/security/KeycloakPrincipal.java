@@ -9,7 +9,8 @@ import java.util.stream.Collectors;
 
 public final class KeycloakPrincipal {
 
-    private KeycloakPrincipal() {}
+    private KeycloakPrincipal() {
+    }
 
     public static String getKeycloakId(Authentication auth) {
         if (auth == null || !(auth.getPrincipal() instanceof Jwt jwt)) {
@@ -45,5 +46,19 @@ public final class KeycloakPrincipal {
             }
         }
         return Collections.emptyList();
+    }
+
+    public static String getFirstName(Authentication auth) {
+        if (auth == null || !(auth.getPrincipal() instanceof Jwt jwt)) {
+            return null;
+        }
+        return jwt.getClaimAsString("given_name");
+    }
+
+    public static String getLastName(Authentication auth) {
+        if (auth == null || !(auth.getPrincipal() instanceof Jwt jwt)) {
+            return null;
+        }
+        return jwt.getClaimAsString("family_name");
     }
 }

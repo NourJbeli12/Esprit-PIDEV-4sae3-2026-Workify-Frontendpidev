@@ -34,13 +34,7 @@ public class KeycloakAdminService {
     private String adminClientId;
 
     public String createUser(String email, String password, String firstName, String lastName, String role) {
-        Keycloak keycloak = KeycloakBuilder.builder()
-                .serverUrl(serverUrl)
-                .realm("master")
-                .username(adminUsername)
-                .password(adminPassword)
-                .clientId(adminClientId)
-                .build();
+        Keycloak keycloak = getKeycloakInstance();
 
         UserRepresentation user = new UserRepresentation();
         user.setEnabled(true);
@@ -75,5 +69,53 @@ public class KeycloakAdminService {
         }
 
         return userId;
+    }
+
+    public void updateUserStatus(String keycloakId, boolean enabled) {
+        Keycloak keycloak = getKeycloakInstance();
+        UserRepresentation user = new UserRepresentation();
+        user.setEnabled(enabled);
+        keycloak.realm(realm).users().get(keycloakId).update(user);
+    }
+
+    public void updateUserRole(String keycloakId, String newRoleName) {
+        Keycloak keycloak = getKeycloakInstance();
+        var userResource = keycloak.realm(realm).users().get(keycloakId);
+
+        // Remove existing roles (simplified: remove all realm roles then add new one)
+        // In a real app, you might want to be more selective to keep default roles
+        var currentRoles = userResource.roles().realmLevel().listAll();
+        userResource.roles().realmLevel().remove(currentRoles);
+
+        // Add new role
+        var roleRep = keycloak.realm(realm).roles().get(newRoleName.toLowerCase()).toRepresentation();
+        userResource.roles().realmLevel().add(Collections.singletonList(roleRep));
+    }
+
+    public java.util.Optional<UserRepresentation> getUser(String email) {
+        Keycloak keycloak = getKeycloakInstance();
+        List<UserRepresentation> users = keycloak.realm(realm).users().searchByEmail(email, true);
+        return users.stream().findFirst();
+    }
+
+    public void resetPassword(String keycloakId, String newPassword) {
+        Keycloak keycloak = getKeycloakInstance();
+        CredentialRepresentation credential = new CredentialRepresentation();
+        credential.setTemporary(false);
+        credential.setType(CredentialRepresentation.PASSWORD);
+        credential.setValue(newPassword);
+
+        keycloak.realm(realm).users().get(keycloakId).resetPassword(credential);
+        log.info("Password reset successfully for user: {}", keycloakId);
+    }
+
+    private Keycloak getKeycloakInstance() {
+        return KeycloakBuilder.builder()
+                .serverUrl(serverUrl)
+                .realm("master")
+                .username(adminUsername)
+                .password(adminPassword)
+                .clientId(adminClientId)
+                .build();
     }
 }

@@ -3,6 +3,7 @@ import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { jwtDecode } from 'jwt-decode';
 
 const TOKEN_KEY = 'workify_access_token';
 
@@ -29,6 +30,30 @@ export class AuthService {
   logout(): void {
     this.removeToken();
     this.router.navigate(['/']);
+  }
+
+  getUserId(): string | null {
+    const token = this.getToken();
+    if (!token) return null;
+    try {
+      const decoded: any = jwtDecode(token);
+      return decoded.sub || null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  getRole(): string | null {
+    const token = this.getToken();
+    if (!token) return null;
+    try {
+      const decoded: any = jwtDecode(token);
+      return decoded.realm_access?.roles?.includes('admin') ? 'ADMIN'
+        : decoded.realm_access?.roles?.includes('client') ? 'CLIENT'
+          : 'FREELANCER';
+    } catch (e) {
+      return null;
+    }
   }
 
   /** Navigate to internal login page. */

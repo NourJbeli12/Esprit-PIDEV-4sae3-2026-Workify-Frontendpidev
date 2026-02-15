@@ -51,6 +51,8 @@ public class UserProfileService {
         User user = User.builder()
                 .keycloakId(keycloakId)
                 .email(email != null ? email : keycloakId)
+                .firstName(KeycloakPrincipal.getFirstName(auth))
+                .lastName(KeycloakPrincipal.getLastName(auth))
                 .role(role)
                 .accountStatus(AccountStatus.ACTIVE)
                 .build();
