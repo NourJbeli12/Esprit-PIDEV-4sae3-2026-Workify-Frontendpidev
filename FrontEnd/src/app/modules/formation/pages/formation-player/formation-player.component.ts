@@ -52,10 +52,9 @@ export class FormationPlayerComponent implements OnInit {
         this.formationService.checkEnrollment(this.formationId).subscribe(
             (enrollment: Enrollment) => {
                 this.enrollment = enrollment;
-                // In a real app, we'd also load LessonProgress list.
-                // For now, let's assume if status is COMPLETED, all are done, or we fetch progress.
-                // I need an endpoint to get all completed lessons for this user/course.
-                // I'll add a simplified fetch for now.
+                if (enrollment.completedLessonIds) {
+                    this.completedLessonIds = new Set(enrollment.completedLessonIds);
+                }
             },
             (error: any) => {
                 console.error('Enrollment check failed:', error);
@@ -152,17 +151,22 @@ export class FormationPlayerComponent implements OnInit {
 
     hasNextLesson(): boolean {
         if (!this.currentLesson) return false;
-        const { chapterId, position } = this.currentLesson;
+        const { chapterId } = this.currentLesson;
         const lessonsInChapter = this.chapterLessons[chapterId];
+
+        if (!lessonsInChapter) return false;
 
         // Check in current chapter
         const currentIdx = lessonsInChapter.findIndex(l => l.id === this.currentLesson?.id);
-        if (currentIdx < lessonsInChapter.length - 1) return true;
+        if (currentIdx !== -1 && currentIdx < lessonsInChapter.length - 1) return true;
 
         // Check next chapters
         const currentChapterIdx = this.chapters.findIndex(ch => ch.id === chapterId);
+        if (currentChapterIdx === -1) return false;
+
         for (let i = currentChapterIdx + 1; i < this.chapters.length; i++) {
-            if (this.chapterLessons[this.chapters[i].id!]?.length > 0) return true;
+            const nextLessons = this.chapterLessons[this.chapters[i].id!];
+            if (nextLessons && nextLessons.length > 0) return true;
         }
 
         return false;
@@ -170,8 +174,10 @@ export class FormationPlayerComponent implements OnInit {
 
     hasPreviousLesson(): boolean {
         if (!this.currentLesson) return false;
-        const { chapterId, position } = this.currentLesson;
+        const { chapterId } = this.currentLesson;
         const lessonsInChapter = this.chapterLessons[chapterId];
+
+        if (!lessonsInChapter) return false;
 
         // Check in current chapter
         const currentIdx = lessonsInChapter.findIndex(l => l.id === this.currentLesson?.id);
@@ -179,8 +185,11 @@ export class FormationPlayerComponent implements OnInit {
 
         // Check previous chapters
         const currentChapterIdx = this.chapters.findIndex(ch => ch.id === chapterId);
+        if (currentChapterIdx === -1) return false;
+
         for (let i = currentChapterIdx - 1; i >= 0; i--) {
-            if (this.chapterLessons[this.chapters[i].id!]?.length > 0) return true;
+            const prevLessons = this.chapterLessons[this.chapters[i].id!];
+            if (prevLessons && prevLessons.length > 0) return true;
         }
 
         return false;
@@ -190,15 +199,20 @@ export class FormationPlayerComponent implements OnInit {
         if (!this.currentLesson) return;
         const { chapterId } = this.currentLesson;
         const lessonsInChapter = this.chapterLessons[chapterId];
+
+        if (!lessonsInChapter) return;
+
         const currentIdx = lessonsInChapter.findIndex(l => l.id === this.currentLesson?.id);
 
-        if (currentIdx < lessonsInChapter.length - 1) {
+        if (currentIdx !== -1 && currentIdx < lessonsInChapter.length - 1) {
             this.selectLesson(lessonsInChapter[currentIdx + 1]);
         } else {
             const currentChapterIdx = this.chapters.findIndex(ch => ch.id === chapterId);
+            if (currentChapterIdx === -1) return;
+
             for (let i = currentChapterIdx + 1; i < this.chapters.length; i++) {
                 const nextChapterLessons = this.chapterLessons[this.chapters[i].id!];
-                if (nextChapterLessons?.length > 0) {
+                if (nextChapterLessons && nextChapterLessons.length > 0) {
                     this.openChapters.add(this.chapters[i].id!);
                     this.selectLesson(nextChapterLessons[0]);
                     break;
@@ -211,15 +225,20 @@ export class FormationPlayerComponent implements OnInit {
         if (!this.currentLesson) return;
         const { chapterId } = this.currentLesson;
         const lessonsInChapter = this.chapterLessons[chapterId];
+
+        if (!lessonsInChapter) return;
+
         const currentIdx = lessonsInChapter.findIndex(l => l.id === this.currentLesson?.id);
 
         if (currentIdx > 0) {
             this.selectLesson(lessonsInChapter[currentIdx - 1]);
         } else {
             const currentChapterIdx = this.chapters.findIndex(ch => ch.id === chapterId);
+            if (currentChapterIdx === -1) return;
+
             for (let i = currentChapterIdx - 1; i >= 0; i--) {
                 const prevChapterLessons = this.chapterLessons[this.chapters[i].id!];
-                if (prevChapterLessons?.length > 0) {
+                if (prevChapterLessons && prevChapterLessons.length > 0) {
                     this.openChapters.add(this.chapters[i].id!);
                     this.selectLesson(prevChapterLessons[prevChapterLessons.length - 1]);
                     break;

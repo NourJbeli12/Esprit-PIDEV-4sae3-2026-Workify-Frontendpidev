@@ -55,6 +55,8 @@ export interface Enrollment {
   status: EnrollmentStatus;
   enrolledAt: string;
   completedAt?: string;
+  progress: number;
+  completedLessonIds: number[];
 }
 
 export interface Certificate {

@@ -43,6 +43,17 @@ export class AuthService {
     }
   }
 
+  getUserName(): string | null {
+    const token = this.getToken();
+    if (!token) return null;
+    try {
+      const decoded: any = jwtDecode(token);
+      return decoded.name || decoded.preferred_username || decoded.given_name || null;
+    } catch (e) {
+      return null;
+    }
+  }
+
   getRole(): string | null {
     const token = this.getToken();
     if (!token) return null;

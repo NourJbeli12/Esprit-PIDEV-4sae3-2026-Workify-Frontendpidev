@@ -1,7 +1,7 @@
 package com.workify.formationservice.web;
 
-import com.workify.formationservice.domain.Enrollment;
 import com.workify.formationservice.service.EnrollmentService;
+import com.workify.formationservice.web.dto.EnrollmentResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
@@ -20,21 +20,22 @@ public class EnrollmentController {
     private final EnrollmentService enrollmentService;
 
     @PostMapping("/formation/{formationId}")
-    public ResponseEntity<Enrollment> enroll(@AuthenticationPrincipal Jwt jwt, @PathVariable Long formationId) {
+    public ResponseEntity<EnrollmentResponse> enroll(@AuthenticationPrincipal Jwt jwt, @PathVariable Long formationId) {
         String userId = jwt.getSubject();
         log.info("POST /api/enrollments/formation/{} - User: {}", formationId, userId);
         return ResponseEntity.ok(enrollmentService.enrollUser(userId, formationId));
     }
 
     @GetMapping("/my")
-    public ResponseEntity<List<Enrollment>> getMyEnrollments(@AuthenticationPrincipal Jwt jwt) {
+    public ResponseEntity<List<EnrollmentResponse>> getMyEnrollments(@AuthenticationPrincipal Jwt jwt) {
         String userId = jwt.getSubject();
         log.info("GET /api/enrollments/my - User: {}", userId);
         return ResponseEntity.ok(enrollmentService.getUserEnrollments(userId));
     }
 
     @GetMapping("/formation/{formationId}")
-    public ResponseEntity<Enrollment> getEnrollment(@AuthenticationPrincipal Jwt jwt, @PathVariable Long formationId) {
+    public ResponseEntity<EnrollmentResponse> getEnrollment(@AuthenticationPrincipal Jwt jwt,
+            @PathVariable Long formationId) {
         String userId = jwt.getSubject();
         log.info("GET /api/enrollments/formation/{} - User: {}", formationId, userId);
         return enrollmentService.getEnrollment(userId, formationId)

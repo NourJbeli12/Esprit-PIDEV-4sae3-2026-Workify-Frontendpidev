@@ -1,6 +1,5 @@
 package com.workify.formationservice.domain;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.*;
@@ -23,7 +22,6 @@ public class Enrollment {
     @Column(name = "user_id", nullable = false)
     private String userId; // Changed to String to match keycloak sub usually
 
-    @JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "formation_id", nullable = false)
     private Formation formation;

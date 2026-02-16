@@ -82,6 +82,21 @@
             </div>
 
             <div class="flex items-center space-x-6">
+                <!-- Quick Completion Action in Header -->
+                <button *ngIf="currentLesson" (click)="markComplete()" [disabled]="isLessonCompleted(currentLesson.id!)"
+                    class="hidden lg:flex items-center space-x-2 px-5 py-2.5 rounded-xl font-bold text-sm transition-all active:scale-95 shadow-md"
+                    [class.bg-green-500]="isLessonCompleted(currentLesson.id!)"
+                    [class.text-white]="isLessonCompleted(currentLesson.id!)"
+                    [class.bg-[#00C3A5]]="!isLessonCompleted(currentLesson.id!)"
+                    [class.text-white]="!isLessonCompleted(currentLesson.id!)"
+                    [class.opacity-80]="isLessonCompleted(currentLesson.id!)">
+                    <svg *ngIf="isLessonCompleted(currentLesson.id!)" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                    </svg>
+                    <span>{{ isLessonCompleted(currentLesson.id!) ? 'Lesson Finished' : 'Mark Done' }}</span>
+                </button>
+
                 <div class="hidden sm:flex flex-col items-end">
                     <span class="text-xs font-bold text-slate-400 uppercase tracking-widest">Your Progress</span>
                     <div class="flex items-center space-x-2">
@@ -132,17 +147,23 @@
                     </button>
 
                     <button (click)="markComplete()" [disabled]="isLessonCompleted(currentLesson.id!)"
-                        class="px-8 py-4 rounded-2xl font-bold text-lg shadow-xl transition-all active:scale-95 flex items-center space-x-3"
-                        [class.bg-green-500]="isLessonCompleted(currentLesson.id!)"
-                        [class.text-white]="isLessonCompleted(currentLesson.id!)"
-                        [class.bg-[#00C3A5]]="!isLessonCompleted(currentLesson.id!)"
-                        [class.hover:bg-[#00AF94]]="!isLessonCompleted(currentLesson.id!)">
+                        class="h-16 px-8 rounded-2xl font-bold text-lg shadow-xl transition-all active:scale-95 flex items-center justify-center gap-4 border-2 min-w-[240px] text-white"
+                        [style.background-color]="isLessonCompleted(currentLesson.id!) ? '#22c55e' : '#00C3A5'"
+                        [style.border-color]="isLessonCompleted(currentLesson.id!) ? '#4ade80' : 'rgba(255,255,255,0.2)'">
+
                         <svg *ngIf="isLessonCompleted(currentLesson.id!)" class="h-6 w-6" fill="none"
                             viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
                         </svg>
-                        <span>{{ isLessonCompleted(currentLesson.id!) ? 'Lesson Completed' : 'Mark as Complete'
-                            }}</span>
+
+                        <div class="flex flex-col items-center text-white">
+                            <span class="text-[10px] opacity-70 uppercase tracking-[0.2em] mb-0.5 text-white">
+                                {{ isLessonCompleted(currentLesson.id!) ? 'Tutorial Finished' : 'Course Progress' }}
+                            </span>
+                            <span class="whitespace-nowrap text-white">
+                                {{ isLessonCompleted(currentLesson.id!) ? 'Lesson Completed' : 'Mark as Done' }}
+                            </span>
+                        </div>
                     </button>
 
                     <button (click)="nextLesson()" [disabled]="!hasNextLesson()"

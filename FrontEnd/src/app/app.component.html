@@ -35,7 +35,7 @@
             Projects
           </a>
           <a routerLink="/formation"
-            [class]="'flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 ' + (isActive('/formation') ? 'text-primary-600 bg-primary-50' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100')">
+            [class]="'flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 ' + (isActive('/formation') && !isActive('/formation/my-') ? 'text-primary-600 bg-primary-50' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100')">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                 d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253">
@@ -43,6 +43,48 @@
             </svg>
             Formations
           </a>
+
+          <!-- My Learning Dropdown (Logged in only) -->
+          <div *ngIf="auth.isLoggedIn()" class="relative">
+            <button (click)="toggleLearningMenu()"
+              [class]="'flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 ' + (isActive('/formation/my-') ? 'text-primary-600 bg-primary-50' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100')">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5l4-2.222" />
+              </svg>
+              My Learning
+              <svg class="w-4 h-4 transition-transform duration-200" [class.rotate-180]="learningMenuOpen" fill="none"
+                stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+              </svg>
+            </button>
+
+            <!-- Dropdown Menu -->
+            <div *ngIf="learningMenuOpen"
+              class="absolute top-full left-0 mt-2 w-56 bg-white rounded-2xl shadow-xl border border-slate-100 py-2 z-50 animate-fade-in">
+              <a routerLink="/formation/my-courses" (click)="learningMenuOpen = false"
+                class="flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-600 hover:text-primary-600 hover:bg-primary-50 transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253">
+                  </path>
+                </svg>
+                My Courses
+              </a>
+              <a routerLink="/formation/my-certificates" (click)="learningMenuOpen = false"
+                class="flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-600 hover:text-primary-600 hover:bg-primary-50 transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138z">
+                  </path>
+                </svg>
+                My Certificates
+              </a>
+            </div>
+          </div>
           <a *ngIf="auth.getRole() !== 'FREELANCER'" routerLink="/freelancers"
             [class]="'flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 ' + (isActive('/freelancers') ? 'text-primary-600 bg-primary-50' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100')">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -133,7 +175,7 @@
             Projects
           </a>
           <a routerLink="/formation" (click)="mobileMenuOpen = false"
-            [class]="'flex items-center gap-3 px-4 py-3 rounded-xl font-medium ' + (isActive('/formation') ? 'text-primary-600 bg-primary-50' : 'text-slate-600 hover:bg-slate-100')">
+            [class]="'flex items-center gap-3 px-4 py-3 rounded-xl font-medium ' + (isActive('/formation') && !isActive('/formation/my-') ? 'text-primary-600 bg-primary-50' : 'text-slate-600 hover:bg-slate-100')">
             <span class="w-9 h-9 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -143,6 +185,30 @@
             </span>
             Formations
           </a>
+          <ng-container *ngIf="auth.isLoggedIn()">
+            <a routerLink="/formation/my-courses" (click)="mobileMenuOpen = false"
+              [class]="'flex items-center gap-3 px-4 py-3 rounded-xl font-medium ' + (isActive('/formation/my-courses') ? 'text-primary-600 bg-primary-50' : 'text-slate-600 hover:bg-slate-100')">
+              <span class="w-9 h-9 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253">
+                  </path>
+                </svg>
+              </span>
+              My Courses
+            </a>
+            <a routerLink="/formation/my-certificates" (click)="mobileMenuOpen = false"
+              [class]="'flex items-center gap-3 px-4 py-3 rounded-xl font-medium ' + (isActive('/formation/my-certificates') ? 'text-primary-600 bg-primary-50' : 'text-slate-600 hover:bg-slate-100')">
+              <span class="w-9 h-9 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138z">
+                  </path>
+                </svg>
+              </span>
+              My Certificates
+            </a>
+          </ng-container>
           <a *ngIf="auth.getRole() !== 'FREELANCER'" routerLink="/freelancers" (click)="mobileMenuOpen = false"
             [class]="'flex items-center gap-3 px-4 py-3 rounded-xl font-medium ' + (isActive('/freelancers') ? 'text-primary-600 bg-primary-50' : 'text-slate-600 hover:bg-slate-100')">
             <span class="w-9 h-9 rounded-lg bg-secondary-50 text-secondary-600 flex items-center justify-center"><svg

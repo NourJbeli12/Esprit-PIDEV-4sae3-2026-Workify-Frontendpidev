@@ -12,6 +12,7 @@ import { AuthService } from './core/services/auth.service';
 export class AppComponent {
   title = 'workify';
   mobileMenuOpen = false;
+  learningMenuOpen = false;
   currentPath = '';
 
   constructor(
@@ -35,6 +36,10 @@ export class AppComponent {
 
   toggleMobileMenu(): void {
     this.mobileMenuOpen = !this.mobileMenuOpen;
+  }
+
+  toggleLearningMenu(): void {
+    this.learningMenuOpen = !this.learningMenuOpen;
   }
 
   logout(): void {
