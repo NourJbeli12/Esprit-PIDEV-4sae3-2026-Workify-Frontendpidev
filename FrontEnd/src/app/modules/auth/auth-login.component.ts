@@ -55,14 +55,24 @@ import { AuthService } from '../../core/services/auth.service';
               <label class="block text-sm font-semibold text-slate-700 ml-1">Password</label>
               <div class="relative group">
                 <input
-                  type="password"
+                  [type]="showPassword ? 'text' : 'password'"
                   formControlName="password"
-                  class="w-full px-5 py-3.5 bg-slate-100 border-2 border-transparent rounded-2xl focus:bg-white focus:border-primary-500 transition-all outline-none text-slate-900 placeholder:text-slate-400"
+                  class="w-full px-5 py-3.5 bg-slate-100 border-2 border-transparent rounded-2xl focus:bg-white focus:border-primary-500 transition-all outline-none text-slate-900 placeholder:text-slate-400 pr-12"
                   placeholder="••••••••"
                 />
-                <div class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary-500">
-                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
-                </div>
+                <button
+                  type="button"
+                  (click)="showPassword = !showPassword"
+                  class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-primary-500 transition-colors focus:outline-none"
+                >
+                  <svg *ngIf="!showPassword" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                  </svg>
+                  <svg *ngIf="showPassword" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.542-7a10.025 10.025 0 014.132-5.411m0 0L21 21m-2.102-2.102L12 12m2.828-2.828A3 3 0 1111.172 14.828" />
+                  </svg>
+                </button>
               </div>
             </div>
 
@@ -71,7 +81,7 @@ import { AuthService } from '../../core/services/auth.service';
                 <input type="checkbox" class="w-4 h-4 rounded border-slate-300 text-primary-600 focus:ring-primary-500 cursor-pointer">
                 Remember me
               </label>
-              <a href="#" class="text-primary-600 font-semibold hover:text-primary-700">Forgot password?</a>
+              <a routerLink="/auth/forgot-password" class="text-primary-600 font-semibold hover:text-primary-700">Forgot password?</a>
             </div>
 
             <button
@@ -99,6 +109,7 @@ export class AuthLoginComponent {
   loginForm: FormGroup;
   loading = false;
   error: string | null = null;
+  showPassword = false;
 
   constructor(
     private fb: FormBuilder,
@@ -120,11 +131,16 @@ export class AuthLoginComponent {
     this.auth.loginWithCredentials(this.loginForm.value).subscribe({
       next: (res) => {
         this.auth.setToken(res.access_token);
-        this.router.navigate(['/profile']);
+        const role = this.auth.getRole();
+        if (role === 'ADMIN') {
+          this.router.navigate(['/admin']);
+        } else {
+          this.router.navigate(['/profile']);
+        }
       },
       error: (err) => {
         this.loading = false;
-        this.error = "Email ou mot de passe incorrect. Veuillez réessayer.";
+        this.error = "Incorrect email or password. Please try again.";
         console.error('Login error', err);
       }
     });

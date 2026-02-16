@@ -5,7 +5,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;
 
-public interface UserRepository extends JpaRepository<User, Long> {
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+
+public interface UserRepository extends JpaRepository<User, Long>, JpaSpecificationExecutor<User> {
     Optional<User> findByKeycloakId(String keycloakId);
 
     Optional<User> findByEmail(String email);
@@ -13,4 +15,9 @@ public interface UserRepository extends JpaRepository<User, Long> {
     boolean existsByKeycloakId(String keycloakId);
 
     java.util.List<User> findAllByRole(com.workify.userservice.domain.Role role);
+
+    long countByRole(com.workify.userservice.domain.Role role);
+
+    long countByRoleAndAccountStatus(com.workify.userservice.domain.Role role,
+            com.workify.userservice.domain.AccountStatus accountStatus);
 }

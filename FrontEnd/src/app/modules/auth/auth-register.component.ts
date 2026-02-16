@@ -16,11 +16,12 @@ export class AuthRegisterComponent implements OnInit {
   error: string | null = null;
   extractedCompetences: string[] = [];
   avatarFile: File | null = null;
+  showPassword = false;
 
   roles = [
-    { value: 'FREELANCER', label: 'Freelance', icon: '👤' },
+    { value: 'FREELANCER', label: 'Freelancer', icon: '👤' },
     { value: 'CLIENT', label: 'Client', icon: '💼' },
-    { value: 'PARTNER', label: 'Partenaire', icon: '🤝' },
+    { value: 'PARTNER', label: 'Partner', icon: '🤝' },
   ];
 
   constructor(
@@ -41,11 +42,17 @@ export class AuthRegisterComponent implements OnInit {
     });
   }
 
+  newCompetence = '';
+  editingIndex: number | null = null;
+  editingValue = '';
+
   nextStep(): void {
     if (this.currentStep === 1) {
       if (this.registerForm.invalid) return;
 
       const email = this.registerForm.get('email')?.value;
+      const role = this.registerForm.get('role')?.value;
+
       this.isSubmitting = true;
       this.error = null;
 
@@ -53,15 +60,19 @@ export class AuthRegisterComponent implements OnInit {
         next: (res) => {
           this.isSubmitting = false;
           if (res.exists) {
-            this.error = "Un utilisateur avec cet email existe déjà.";
+            this.error = "A user with this email already exists.";
           } else {
             this.error = null;
-            this.currentStep++;
+            if (role === 'CLIENT') {
+              this.currentStep = 3; // Skip CV upload for clients
+            } else {
+              this.currentStep++;
+            }
           }
         },
         error: (err) => {
           this.isSubmitting = false;
-          this.error = "Impossible de vérifier l'email. Veuillez réessayer.";
+          this.error = "Unable to verify email. Please try again.";
         }
       });
       return;
@@ -73,7 +84,10 @@ export class AuthRegisterComponent implements OnInit {
   }
 
   prevStep(): void {
-    if (this.currentStep > 1) {
+    const role = this.registerForm.get('role')?.value;
+    if (this.currentStep === 3 && role === 'CLIENT') {
+      this.currentStep = 1; // Go back to step 1 for clients
+    } else if (this.currentStep > 1) {
       this.currentStep--;
     }
   }
@@ -89,7 +103,7 @@ export class AuthRegisterComponent implements OnInit {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
     if (!file || file.type !== 'application/pdf') {
-      this.error = 'Veuillez sélectionner un fichier PDF.';
+      this.error = 'Please select a PDF file.';
       return;
     }
 
@@ -104,15 +118,42 @@ export class AuthRegisterComponent implements OnInit {
         this.nextStep(); // Move to review step after extraction
       },
       error: (err) => {
-        this.error = "Erreur lors de l'analyse du CV. Vous pouvez continuer manuellement.";
+        this.error = "Error analyzing CV. You can continue manually.";
         this.isExtracting = false;
       },
     });
   }
 
+  addCompetence(): void {
+    if (this.newCompetence.trim()) {
+      this.extractedCompetences.push(this.newCompetence.trim());
+      this.registerForm.patchValue({ competences: this.extractedCompetences });
+      this.newCompetence = '';
+    }
+  }
+
   removeCompetence(index: number): void {
     this.extractedCompetences.splice(index, 1);
     this.registerForm.patchValue({ competences: this.extractedCompetences });
+  }
+
+  startEdit(index: number): void {
+    this.editingIndex = index;
+    this.editingValue = this.extractedCompetences[index];
+  }
+
+  saveEdit(): void {
+    if (this.editingIndex !== null && this.editingValue.trim()) {
+      this.extractedCompetences[this.editingIndex] = this.editingValue.trim();
+      this.registerForm.patchValue({ competences: this.extractedCompetences });
+      this.editingIndex = null;
+      this.editingValue = '';
+    }
+  }
+
+  cancelEdit(): void {
+    this.editingIndex = null;
+    this.editingValue = '';
   }
 
   onSubmit(): void {
@@ -126,7 +167,7 @@ export class AuthRegisterComponent implements OnInit {
         this.router.navigate(['/auth/login'], { queryParams: { registered: true } });
       },
       error: (err) => {
-        this.error = err?.error?.message || 'Une erreur est survenue lors de l\'inscription.';
+        this.error = err?.error?.message || 'An error occurred during registration.';
         this.isSubmitting = false;
       },
     });

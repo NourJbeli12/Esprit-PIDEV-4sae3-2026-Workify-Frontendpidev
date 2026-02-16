@@ -8,8 +8,8 @@ import { AuthService } from '../../core/services/auth.service';
   template: `
     <div class="min-h-screen flex items-center justify-center bg-slate-50">
       <div class="text-center">
-        <p class="text-slate-600">Connexion en cours...</p>
-        <p class="text-sm text-slate-500 mt-2">Redirection vers votre profil</p>
+        <p class="text-slate-600">Signing in...</p>
+        <p class="text-sm text-slate-500 mt-2">Redirecting to your profile</p>
       </div>
     </div>
   `,
@@ -18,7 +18,7 @@ export class AuthCallbackComponent implements OnInit {
   constructor(
     private auth: AuthService,
     private router: Router,
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     const hash = window.location.hash?.slice(1);

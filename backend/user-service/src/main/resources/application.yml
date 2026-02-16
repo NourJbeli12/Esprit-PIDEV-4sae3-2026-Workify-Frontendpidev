@@ -25,6 +25,17 @@ spring:
     multipart:
       max-file-size: 5MB
       max-request-size: 5MB
+  mail:
+    host: sandbox.smtp.mailtrap.io
+    port: 587
+    username: 8aee1588f55952
+    password: b5c4c8af43c39f
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
 
 # Keycloak configuration
 keycloak:
@@ -43,6 +54,13 @@ spring.security.oauth2.resourceserver.jwt:
   issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8180/realms/workify}
   jwk-set-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8180/realms/workify}/protocol/openid-connect/certs
 
-app:
   upload:
     profile-dir: ${USER_PROFILE_UPLOAD_DIR:./uploads/profiles}
+
+# Application Configuration
+app:
+  frontend-url: ${FRONTEND_URL:http://localhost:4200}
+
+logging:
+  level:
+    org.springframework.security: TRACE

@@ -1,10 +1,10 @@
 /* App component specific styles */
 .logo-image {
-  height: 140px; // Ou choisissez 96px, 120px selon votre préférence
+  height: 140px; // Or choose 96px, 120px depending on your preference
   width: auto;
   object-fit: contain;
   transition: all 0.3s ease;
-  
+
   &:hover {
     transform: scale(1.05);
   }
@@ -23,13 +23,13 @@
 }
 
 .logo-container {
-  padding: 0.5rem 0; // Ajoute de l'espace vertical
-  
+  padding: 0.5rem 0; // Adds vertical space
+
   &:hover {
     .logo-image {
       transform: scale(1.05);
     }
-    
+
     .logo-text {
       background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
       -webkit-background-clip: text;
