@@ -192,7 +192,7 @@ export class MyProjectsListComponent implements OnInit {
     this.createMode = null;
   }
 
-  submitForm(): void {
+  /*submitForm(): void {
     const errors: string[] = [];
 
     // Validation for required fields
@@ -267,7 +267,88 @@ export class MyProjectsListComponent implements OnInit {
         this.cancelForm();
       },
     });
+  }*/
+submitForm(): void {
+  const errors: string[] = [];
+
+  // Validation pour les champs obligatoires
+  if (!this.formModel.title?.trim()) {
+    errors.push('Project Title is required');
   }
+  if (!this.formModel.shortDescription?.trim()) {
+    errors.push('Short Description is required');
+  }
+  if (!this.formModel.category?.trim()) {
+    errors.push('Category is required');
+  }
+  if (!this.formModel.detailedDescription?.trim()) {
+    errors.push('Detailed Description is required');
+  }
+  if (!this.formModel.clientName?.trim()) {
+    errors.push('Client Name is required');
+  }
+  if (!this.formModel.clientEmail?.trim()) {
+    errors.push('Client Email is required');
+  }
+  if (this.createMode === 'manual' && !this.isEditing) {
+    if (!this.formModel.estimatedDuration) {
+      errors.push('Estimated Duration is required');
+    }
+    if (!this.formModel.complexity?.trim()) {
+      errors.push('Complexity is required');
+    }
+  }
+
+  // Afficher les erreurs si présentes
+  if (errors.length > 0) {
+    this.formError = `Please fill in all required fields:\n• ${errors.join('\n• ')}`;
+    return;
+  }
+
+  // Construire l'objet à envoyer au backend
+  const apiProjectData: ApiProject = {
+    id: this.formModel.id ?? 0,
+    title: this.formModel.title ?? null,
+    shortDescription: this.formModel.shortDescription || null,
+    detailedDescription: this.formModel.detailedDescription || null,
+    category: this.formModel.category || null,
+    budget: this.formModel.minBudget || null,
+    estimatedDuration:
+      this.createMode === 'manual'
+        ? (this.formModel.estimatedDuration ?? null)
+        : null,
+    complexity:
+      this.createMode === 'manual'
+        ? (this.formModel.complexity ?? null)
+        : null,
+    clientName: this.formModel.clientName || null,
+    clientEmail: this.formModel.clientEmail || null,
+    clientPhone: this.formModel.clientPhone || null,
+    clientId: null, // ⚠️ statique côté front, pas envoyé au backend
+    createdAt: null,
+    status: this.formModel.status || null,
+  };
+
+  // Choisir entre création et mise à jour
+  const request = this.isEditing
+    ? this.myProjectsService.updateProject(apiProjectData.id!, apiProjectData)
+    : (this.createMode === 'auto'
+        ? this.myProjectsService.createProjectAuto(apiProjectData)
+        : this.myProjectsService.createProject(apiProjectData));
+
+  request.subscribe({
+    next: () => {
+      this.loadProjects();
+      this.cancelForm();
+    },
+    error: () => {
+      this.error = this.isEditing
+        ? 'Failed to update project. Please try again.'
+        : 'Failed to create project. Please try again.';
+      this.cancelForm();
+    },
+  });
+}
 
   openDeleteConfirm(project: ProjectCard, event?: MouseEvent): void {
     if (event) {

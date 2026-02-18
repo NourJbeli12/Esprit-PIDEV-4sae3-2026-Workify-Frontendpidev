@@ -95,4 +95,13 @@ export class MyProjectsService {
       idColonne: newColonneId,
     });
   }
+
+  updateProject(id: number, project: ApiProject): Observable<ApiProject> {
+  // ⚠️ Supprimer clientId avant d’envoyer au backend
+  const { clientId, ...payload } = project;
+  return this.http.put<ApiProject>(`${this.projectsApiUrl}/${id}`, payload);
+}
+
+
+
 }

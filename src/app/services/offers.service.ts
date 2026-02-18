@@ -57,4 +57,12 @@ export class OffersService {
   rejectOffer(id: number): Observable<MyOffer> {
     return this.http.put<MyOffer>(`${this.apiUrl}/${id}/reject`, {});
   }
+  // Create offer for a specific project
+createOfferForProject(projectId: number, offer: MyOffer): Observable<MyOffer> {
+  return this.http.post<MyOffer>(`${this.apiUrl}/${projectId}/offers`, offer);
+}
+
+
+
+
 }

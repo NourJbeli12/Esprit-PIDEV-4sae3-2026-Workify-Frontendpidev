@@ -64,7 +64,7 @@ export class MyProjectDetailsComponent implements OnInit {
     return `${project.minBudget.toLocaleString()} - ${project.maxBudget.toLocaleString()}`;
   }
 
-  private mapApiProject(project: ApiProject): ProjectCard {
+ /* private mapApiProject(project: ApiProject): ProjectCard {
     const budget = project.budget ?? 0;
     return {
       id: project.id,
@@ -78,7 +78,20 @@ export class MyProjectDetailsComponent implements OnInit {
       status: this.mapApiStatus(project.status),
       createdAt: project.createdAt ? project.createdAt.slice(0, 10) : '-',
     };
-  }
+  }*/
+private mapApiProject(project: ApiProject): ProjectCard {
+  const budget = project.budget ?? 0;
+  return {
+    id: project.id,
+    name: project.title?.trim() || 'Untitled project',
+    clientId: 'Guest User',   // ✅ valeur statique
+    minBudget: budget,
+    maxBudget: budget,
+    duration: project.category || '-',
+    status: this.mapApiStatus(project.status),
+    createdAt: project.createdAt ? project.createdAt.slice(0, 10) : '-',
+  };
+}
 
   private mapApiStatus(status: string | null): string {
     if (!status) {
