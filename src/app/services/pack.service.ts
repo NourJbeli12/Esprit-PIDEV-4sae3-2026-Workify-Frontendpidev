@@ -7,7 +7,7 @@ import { Pack, UserType } from '../models/pack.model';
   providedIn: 'root'
 })
 export class PackService {
-  private apiUrl = 'http://localhost:8080/api/packs';
+  private apiUrl = 'http://localhost:8089/api/packs';
 
   constructor(private http: HttpClient) {}
 

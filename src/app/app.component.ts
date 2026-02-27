@@ -9,6 +9,7 @@ import { filter } from 'rxjs/operators';
 })
 export class AppComponent implements OnInit {
   title = 'workifyFrantOffice';
+  showFooter = true;
 
   constructor(private router: Router) {}
 
@@ -16,7 +17,9 @@ export class AppComponent implements OnInit {
     // Scroll to top on every route change
     this.router.events.pipe(
       filter(event => event instanceof NavigationEnd)
-    ).subscribe(() => {
+    ).subscribe((event: NavigationEnd) => {
+      this.showFooter = !event.urlAfterRedirects.startsWith('/chatbot');
+
       // Smooth scroll to top
       window.scrollTo({
         top: 0,
@@ -24,5 +27,7 @@ export class AppComponent implements OnInit {
         behavior: 'smooth'
       });
     });
+
+    this.showFooter = !this.router.url.startsWith('/chatbot');
   }
 } 

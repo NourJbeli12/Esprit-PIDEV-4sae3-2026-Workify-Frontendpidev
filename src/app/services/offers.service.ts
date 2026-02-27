@@ -7,62 +7,73 @@ import { MyOffer } from '../models/my-offer.model';
   providedIn: 'root',
 })
 export class OffersService {
+
   private apiUrl = 'http://localhost:8082/api/offers';
 
   constructor(private http: HttpClient) {}
 
-  // Get all offers
+  // =========================
+  // GET ALL OFFERS
+  // =========================
   getAllOffers(): Observable<MyOffer[]> {
     return this.http.get<MyOffer[]>(this.apiUrl);
   }
 
-  // Get offer by ID
+  // =========================
+  // GET OFFER BY ID
+  // =========================
   getOfferById(id: number): Observable<MyOffer> {
     return this.http.get<MyOffer>(`${this.apiUrl}/${id}`);
   }
 
-  // Get offers by freelancer ID
-  getOffersByFreelancer(freelancerId: number): Observable<MyOffer[]> {
+  // =========================
+  // GET OFFERS BY PROJECT
+  // =========================
+  getOffersByProject(projectId: number): Observable<MyOffer[]> {
     return this.http.get<MyOffer[]>(
-      `${this.apiUrl}/freelancer/${freelancerId}`,
+      `${this.apiUrl}/project/${projectId}`
     );
   }
 
-  // Get offers by project ID
-  getOffersByProject(projectId: number): Observable<MyOffer[]> {
-    return this.http.get<MyOffer[]>(`${this.apiUrl}/project/${projectId}`);
+  // =========================
+  // CREATE OFFER (PROJECT + FREELANCER)
+  // =========================
+  createOffer(
+  projectId: number,
+  freelancerId: number,
+  offer: Partial<MyOffer>
+) {
+  return this.http.post<MyOffer>(
+    `http://localhost:8082/api/offers/project/${projectId}/freelancer/${freelancerId}`,
+    offer
+  );
+
   }
 
-  // Create a new offer
-  createOffer(offer: MyOffer): Observable<MyOffer> {
-    return this.http.post<MyOffer>(this.apiUrl, offer);
+  // =========================
+  // ACCEPT OFFER
+  // =========================
+  acceptOffer(id: number): Observable<MyOffer> {
+    return this.http.put<MyOffer>(
+      `${this.apiUrl}/${id}/accept`,
+      {}
+    );
   }
 
-  // Update an offer
-  updateOffer(id: number, offer: MyOffer): Observable<MyOffer> {
-    return this.http.put<MyOffer>(`${this.apiUrl}/${id}`, offer);
+  // =========================
+  // REJECT OFFER
+  // =========================
+  rejectOffer(id: number): Observable<MyOffer> {
+    return this.http.put<MyOffer>(
+      `${this.apiUrl}/${id}/reject`,
+      {}
+    );
   }
 
-  // Delete an offer
+  // =========================
+  // DELETE OFFER
+  // =========================
   deleteOffer(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
-
-  // Accept an offer
-  acceptOffer(id: number): Observable<MyOffer> {
-    return this.http.put<MyOffer>(`${this.apiUrl}/${id}/accept`, {});
-  }
-
-  // Reject an offer
-  rejectOffer(id: number): Observable<MyOffer> {
-    return this.http.put<MyOffer>(`${this.apiUrl}/${id}/reject`, {});
-  }
-  // Create offer for a specific project
-createOfferForProject(projectId: number, offer: MyOffer): Observable<MyOffer> {
-  return this.http.post<MyOffer>(`${this.apiUrl}/${projectId}/offers`, offer);
-}
-
-
-
-
 }

@@ -14,7 +14,7 @@ export class OpenProjectsComponent implements OnInit {
   filteredProjects: ApiProject[] = [];
 
   loading = true;
-  error = '';
+  error: string | null = null;
 
   searchQuery = '';
 
@@ -28,29 +28,32 @@ export class OpenProjectsComponent implements OnInit {
   }
 
   loadOpenProjects(): void {
-    this.projectService.getAllProjects().subscribe({
-      next: (data) => {
+    this.loading = true;
+    this.error = null;
 
-        // 🔥 فقط OPEN
+    this.projectService.getAllProjects().subscribe({
+      next: (data: ApiProject[]) => {
+
+        // garder seulement les OPEN
         this.projects = data.filter(
           p => p.status?.toUpperCase() === 'OPEN'
         );
 
         this.filteredProjects = [...this.projects];
-
         this.loading = false;
       },
-      error: () => {
+      error: (err) => {
+        console.error('Error loading projects:', err);
         this.error = 'Failed to load projects';
         this.loading = false;
       }
     });
   }
 
-  // 🔎 Search logic
+  // 🔎 Search
   onSearchChange(value: string): void {
     this.searchQuery = value;
-    const q = value.toLowerCase().trim();
+    const q = value?.toLowerCase().trim();
 
     if (!q) {
       this.filteredProjects = [...this.projects];
@@ -58,21 +61,21 @@ export class OpenProjectsComponent implements OnInit {
     }
 
     this.filteredProjects = this.projects.filter(project =>
-      project.title?.toLowerCase().includes(q) ||
-      project.shortDescription?.toLowerCase().includes(q) ||
-      project.category?.toLowerCase().includes(q)
+      (project.title ?? '').toLowerCase().includes(q) ||
+      (project.shortDescription ?? '').toLowerCase().includes(q) ||
+      (project.category ?? '').toLowerCase().includes(q)
     );
   }
 
   viewDetails(id?: number): void {
-    if (id) {
-      this.router.navigate(['/projects', id]);
-    }
+    if (!id) return;
+    this.router.navigate(['/projects', id]);
   }
 
   submitOffer(id?: number): void {
-    if (id) {
-      this.router.navigate(['/my-offers/create', id]);
-    }
+    if (!id) return;
+
+    // navigation correcte vers le formulaire
+    this.router.navigate(['/my-offers/create', id]);
   }
 }

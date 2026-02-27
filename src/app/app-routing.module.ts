@@ -1,6 +1,7 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
-
+import { ChatbotComponent } from './modules/chatbot/chatbot.component';
+import { RecommendationComponent } from './modules/recommendation/recommendation.component';
 const routes: Routes = [
   {
     path: '',
@@ -33,6 +34,14 @@ const routes: Routes = [
     loadChildren: () =>
       import('./modules/my-offers/my-offers.module')
         .then(m => m.MyOffersModule),
+  },
+  {
+    path: 'chatbot',
+    component: ChatbotComponent,
+  },
+  {
+    path: 'recommendation',
+    component: RecommendationComponent,
   },
   {
     path: '**',

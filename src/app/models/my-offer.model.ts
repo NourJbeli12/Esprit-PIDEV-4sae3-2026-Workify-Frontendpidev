@@ -1,12 +1,28 @@
 export interface MyOffer {
   id?: number;
-  projectId: number;
-  freelancerId: number;
+
   price: number | null;
-  duration: number | null; // Duration in days
+  duration: number | null;
   message: string;
+
   createdAt?: string;
-  status?: 'PENDING' | 'ACCEPTED' | 'REJECTED';
+  status?: OfferStatus;
+
+  freelancer?: {
+    id: number;
+    nom: string;
+    email?: string | null;
+    bio?: string | null;
+    localisation?: string | null;
+    disponibilite?: boolean;
+    noteMoyenne?: number | null;
+  };
+
+  project?: {
+    id: number;
+    title?: string;
+    shortDescription?: string;
+  };
 }
 
 export enum OfferStatus {

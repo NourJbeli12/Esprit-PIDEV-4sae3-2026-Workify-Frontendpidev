@@ -11,14 +11,15 @@ import { MyOffer } from '../../../models/my-offer.model';
 export class CreateOfferComponent implements OnInit {
 
   projectId!: number;
+  freelancerId = 40; // ⚠️ temporaire (remplacer par auth plus tard)
 
-  offer: MyOffer = {
-    projectId: 0,
-    freelancerId: 1, // temporaire
+  isSubmitting = false;
+  error: string | null = null;
+
+  offer: Partial<MyOffer> = {
     message: '',
-    price: 0,
-    status: 'PENDING',
-    duration: 0
+    price: null,
+    duration: null
   };
 
   constructor(
@@ -28,18 +29,51 @@ export class CreateOfferComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.projectId = Number(this.route.snapshot.paramMap.get('projectId'));
-    this.offer.projectId = this.projectId;
+
+    this.route.params.subscribe(params => {
+
+      const id = params['projectId'];
+
+      if (!id) {
+        console.error('Project ID missing in route');
+        return;
+      }
+
+      this.projectId = Number(id);
+      console.log('Project ID:', this.projectId);
+    });
   }
 
   submitOffer(): void {
-    this.offersService.createOffer(this.offer).subscribe({
-      next: () => {
-        this.router.navigate(['/my-offers']);
-      },
-      error: () => {
-        alert('Failed to submit offer');
-      }
-    });
+
+    if (!this.projectId) {
+      this.error = 'Invalid project ID';
+      return;
+    }
+
+    if (!this.offer.message || !this.offer.price) {
+      this.error = 'Please fill all required fields';
+      return;
+    }
+
+    this.isSubmitting = true;
+    this.error = null;
+
+    this.offersService
+      .createOffer(this.projectId, this.freelancerId, this.offer)
+      .subscribe({
+        next: () => {
+          this.router.navigate(['/my-offers']);
+        },
+        error: (err) => {
+          console.error('Submit error:', err);
+          this.error = 'Failed to submit offer';
+          this.isSubmitting = false;
+        }
+      });
+  }
+
+  cancel(): void {
+    this.router.navigate(['/projects/open']);
   }
 }

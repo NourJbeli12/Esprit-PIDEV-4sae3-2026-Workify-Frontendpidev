@@ -15,7 +15,7 @@ import {
   providedIn: 'root',
 })
 export class MyProjectsService {
-  private apiUrl = 'http://localhost:8080/api';
+  private apiUrl = 'http://localhost:8089/api';
   private projectsApiUrl = 'http://localhost:8082/api/projects';
 
   constructor(private http: HttpClient) {}
